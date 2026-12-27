@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/round_day" android:paddingHorizontal="14dp" android:paddingVertical="7dp">
+ <LinearLayout android:id="@+id/widgetHead" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center_vertical">
+  <ImageView android:layout_width="21dp" android:layout_height="21dp" android:contentDescription="拾日" android:src="@drawable/logo"/>
+  <TextView android:id="@+id/widgetTitle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:text="未来七天" android:textStyle="bold" android:textSize="15sp" android:maxLines="1" android:textColor="#07665B"/>
+  <TextView android:id="@+id/widgetAdd" android:layout_width="40dp" android:layout_height="match_parent" android:gravity="center" android:text="＋" android:contentDescription="新建日程" android:textSize="22sp" android:textColor="#07665B"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/item0" android:layout_weight="1" android:layout_width="match_parent" android:layout_height="0dp" android:gravity="center_vertical">
+  <TextView android:id="@+id/at0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textSize="12sp" android:textColor="#07665B"/>
+  <TextView android:id="@+id/what0" android:layout_marginStart="9dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="#163532"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/item1" android:layout_weight="1" android:layout_width="match_parent" android:layout_height="0dp" android:gravity="center_vertical">
+  <TextView android:id="@+id/at1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textSize="12sp" android:textColor="#07665B"/>
+  <TextView android:id="@+id/what1" android:layout_marginStart="9dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="#163532"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/item2" android:layout_weight="1" android:layout_width="match_parent" android:layout_height="0dp" android:gravity="center_vertical">
+  <TextView android:id="@+id/at2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textSize="12sp" android:textColor="#07665B"/>
+  <TextView android:id="@+id/what2" android:layout_marginStart="9dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="#163532"/>
+ </LinearLayout>
+</LinearLayout>
