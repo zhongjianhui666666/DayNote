@@ -1,5 +1,7 @@
 # 拾日 · DayNote
 
+**[下载 Android 安装包（APK · 0.7）](https://github.com/zhongjianhui666666/DayNote/releases/download/v0.7/DayNote-0.7.apk)**　·　[查看所有版本](https://github.com/zhongjianhui666666/DayNote/releases)
+
 拾日是一款原生 Android 日程应用。看到群聊里的活动通知、课程表或海报时，截张图或拍张照，就可以把里面的安排整理成日程。保存前可以核对日期、修改时间、设置提醒，之后随时能点开原图。
 
 <p align="center">
