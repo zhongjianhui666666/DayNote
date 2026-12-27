@@ -17,6 +17,8 @@ public class Grab extends Service {
  VirtualDisplay display;
  ImageReader reader;
  boolean done;
+ final FrameCheck check=new FrameCheck();
+ long sampleAfter;
  public IBinder onBind(Intent i){return null;}
  public int onStartCommand(Intent in,int flags,int id){
   try{
@@ -42,12 +44,23 @@ public class Grab extends Service {
     Bitmap shot=null;
     try(Image x=r.acquireLatestImage()){
      if(x==null)return;
+     long now=SystemClock.uptimeMillis();
+     if(now<sampleAfter)return;
      Image.Plane p=x.getPlanes()[0];
+     boolean first=!check.waiting();
+     FrameCheck.Result result=check.inspect(now,FrameCheck.black(p.getBuffer(),w,b,p.getRowStride(),p.getPixelStride()));
+     if(result==FrameCheck.Result.WAIT){
+      // A static protected window may never produce another callback.
+      if(first)h.postDelayed(()->finish(null),FrameCheck.WAIT_MS);
+      sampleAfter=now+110;
+      return;
+     }
+     if(result==FrameCheck.Result.BLOCK)return;
      Bitmap raw=Bitmap.createBitmap(p.getRowStride()/p.getPixelStride(),b,Bitmap.Config.ARGB_8888);
      raw.copyPixelsFromBuffer(p.getBuffer());
      shot=Bitmap.createBitmap(raw,0,0,w,b);
      if(raw!=shot)raw.recycle();
-    }catch(Exception ignored){}
+    }catch(Exception|OutOfMemoryError ignored){}
     finish(shot);
    },h);
    display=projection.createVirtualDisplay("One frame",w,b,m.densityDpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,reader.getSurface(),null,h);
@@ -61,7 +74,13 @@ public class Grab extends Service {
   if(projection!=null)projection.stop();
   stopForeground(true);stopSelf();
   Snap s=owner.get();
-  if(s!=null&&!s.isFinishing()&&!s.isDestroyed())s.preview(shot);
+  if(s!=null&&!s.isFinishing()&&!s.isDestroyed()){
+   if(shot==null&&check.waiting())s.blocked();
+   else{
+    s.confirmCapture=check.waiting();
+    s.preview(shot);
+   }
+  }
  }
  public void onDestroy(){finish(null);super.onDestroy();}
 }

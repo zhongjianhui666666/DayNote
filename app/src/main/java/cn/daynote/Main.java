@@ -376,6 +376,13 @@ public class Main extends Base {
      .setNegativeButton("取消",null).setPositiveButton("开启",(d,w)->{auto.setChecked(true);Vault.prefs(this).edit().putBoolean("auto",true).apply();}).show();
    });
   }
+  gap(tile,6);
+  tile.addView(button("截图黑屏或模糊？",0,()->{
+   LinearLayout help=sheetContent();Dialog dialog=sheet(help);
+   captureInstructions(help);gap(help,18);
+   help.addView(primary("打开系统设置",()->{if(openSystemSettings())dialog.dismiss();}));
+   dialog.show();
+  }));
   gap(l,16);LinearLayout local=card(l,17,17);local.addView(label("原图与提醒",19,ink));gap(local,10);
   local.addView(label("拍照、截屏和相册原图随日程保存在应用内。删除最后一条关联日程时，原图也会移除。卸载会清空本地数据。",13,muted));
   gap(local,9);local.addView(label("前一天晚上为 20:00，当天早上为 08:00。系统省电或未授权精确闹钟可能延迟提醒。",13,muted));
@@ -386,6 +393,6 @@ public class Main extends Base {
    }));
   }
   gap(local,10);local.addView(button("发送测试通知",mint,()->withNotifications(true,()->Reminder.diagnostic(this))));
-  gap(l,20);TextView version=label("拾日    0.8",12,muted);version.setGravity(Gravity.CENTER);l.addView(version);
+  gap(l,20);TextView version=label("拾日    0.9",12,muted);version.setGravity(Gravity.CENTER);l.addView(version);
  }
 }

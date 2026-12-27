@@ -52,6 +52,19 @@ public class Base extends Review {
  }
  protected void onDestroy(){discard();super.onDestroy();}
  boolean active(int n){return !isFinishing()&&!isDestroyed()&&n==generation;}
+ void captureInstructions(LinearLayout card){
+  CaptureHelp guide=CaptureHelp.forDevice(Build.BRAND,Build.MANUFACTURER);
+  card.addView(strong(guide.brand+"  ·  设置参考",14,green));gap(card,12);
+  card.addView(strong("搜索「"+guide.keyword+"」",19,ink));gap(card,8);
+  card.addView(label(guide.path,15,ink));gap(card,8);
+  card.addView(label(guide.detail,14,muted));gap(card,16);rule(card);gap(card,16);
+  card.addView(strong("只调整需要截图的应用",16,ink));gap(card,7);
+  card.addView(label("若支持单独设置，确认没有其他投屏或远程协助后，可临时关闭该应用的共享保护。期间其他共享也可能看到内容，用完请恢复。",14,muted));
+ }
+ boolean openSystemSettings(){
+  try{startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));return true;}
+  catch(ActivityNotFoundException|SecurityException e){toast("请手动打开手机设置");return false;}
+ }
  void preview(Bitmap shot){
   if(shot==null){toast("截屏失败，请从相册导入");closePreview();return;}
   loadImage(Photos.SCREEN,null,null,shot);
@@ -89,7 +102,8 @@ public class Base extends Review {
   return AI.run(image,Vault.get(this),retry);
  }
  void displayPreview(Bitmap shot){
-  boolean auto=this instanceof Snap&&Vault.prefs(this).getBoolean("auto",false);
+  boolean recovered=this instanceof Snap&&((Snap)this).confirmCapture;
+  boolean auto=this instanceof Snap&&!recovered&&Vault.prefs(this).getBoolean("auto",false);
   int ticket=generation;
   LinearLayout l=page();
   LinearLayout h=header(l,kind.equals(Photos.CAMERA)?"拍照记日程":kind.equals(Photos.ALBUM)?"从相册导入":"截图记日程",this::closePreview);
@@ -107,6 +121,7 @@ public class Base extends Review {
   if(!auto&&Vault.ready(this)){l.addView(cropBar);flex(cropBar,crop);cropBar.addView(reset);reset.setVisibility(8);gap(l,10);}
   LinearLayout info=box(true);l.addView(info);info.addView(icon(R.drawable.i_lock,green,17,null));gap(info,8);
   TextView privacy=label(!Vault.ready(this)?"未设置 API Key，可直接手动填写。":auto?"已自动发送至 DeepSeek，退出无法撤回。":"识别时会发送整张图片到 DeepSeek，使用你的 API 额度。",13,muted);
+  if(recovered&&Vault.ready(this))privacy.setText("首次截屏是黑屏，已重新取图。请确认内容后再发送给 DeepSeek。");
   flex(info,privacy);
   java.util.function.Consumer<Rect> select=r->{
    boolean full=r==null||r.equals(new Rect(0,0,shot.getWidth(),shot.getHeight()));
@@ -119,7 +134,7 @@ public class Base extends Review {
   };
   crop.setOnClickListener(v->cropDialog(shot,region[0],select));reset.setOnClickListener(v->select.accept(null));
   gap(l,12);TextView status=label("",14,red);l.addView(status);
-  TextView paste=button("从日号文字整理",white,this::pasteDates);paste.setVisibility(8);l.addView(paste);
+  TextView paste=button("从文字中提取日期",white,this::pasteDates);paste.setVisibility(8);l.addView(paste);
   LinearLayout buttons=box(true);TextView manual=button("手动填写",white,()->{
    Event e=new Event(LocalDate.now());e.title="";e.all=true;e.start=e.start.toLocalDate().atStartOfDay();e.end=e.start.plusDays(1);
    edit(e,false,()->review(Collections.singletonList(e)));

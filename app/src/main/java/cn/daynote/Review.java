@@ -14,12 +14,13 @@ abstract class Review extends Editor {
  boolean saving;
  void pasteDates(){
   LinearLayout l=box(false);pad(l,18,12);
-  EditText title=field(l,"活动名称",""),source=field(l,"例如：暂定 8 号下午，9 号备选","");
+  l.addView(label("输入或粘贴文字，只写几号，不用写月份。内容仅在本机处理。",14,muted));gap(l,10);
+  EditText title=field(l,"活动名称（选填）",""),source=field(l,"例如：暂定 8 号下午，9 号备选","");
   source.setSingleLine(false);
-  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("从日号整理 · 仅在本机处理").setView(l).setNegativeButton("取消",null).setPositiveButton("整理",null).show();
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("从文字中提取日期").setView(l).setNegativeButton("取消",null).setPositiveButton("提取日期",null).show();
   dialog.getButton(-1).setOnClickListener(v->{
    List<Event> items=AI.fromText(title.getText().toString(),source.getText().toString());
-   if(items.isEmpty()){source.setError("请输入同月的独立日号，如 8 号、9 号");return;}
+   if(items.isEmpty()){source.setError("请把同一个月的日期分开写，例如「8 号、9 号」，不要写月份或日期范围。");return;}
    dialog.dismiss();review(items);
   });
  }
@@ -27,7 +28,7 @@ abstract class Review extends Editor {
    Event first=items.stream().filter(e->e.pendingDay>0).findFirst().orElse(null);
    if(first==null)return;
    LinearLayout wrap=box(false);pad(wrap,20,10);
-   wrap.addView(label("只调整以下推算日期，保留日号和时间。",15,muted));
+   wrap.addView(label("只修改以下日程的年份和月份，几号、几点保持不变。",15,muted));
    StringBuilder detail=new StringBuilder();
    for(Event e:items)if(e.pendingDay>0)detail.append(e.pendingDay).append(" 号  ").append(e.title).append("  ").append("\n");
    TextView summary=label(detail.toString().trim(),15,ink);summary.setMaxLines(5);wrap.addView(summary);
@@ -37,7 +38,7 @@ abstract class Review extends Editor {
    month.setMinValue(1);month.setMaxValue(12);month.setValue(first.start.getMonthValue());
    year.setFormatter(n->n+" 年");month.setFormatter(n->n+" 月");
    flex(pickers,year);flex(pickers,month);
-   AlertDialog d=new AlertDialog.Builder(this).setTitle("确认活动月份").setView(wrap).setNegativeButton("返回",null).setNeutralButton("暂不定月",(dialog,w)->{
+   AlertDialog d=new AlertDialog.Builder(this).setTitle("确认活动月份").setView(wrap).setNegativeButton("返回",null).setNeutralButton("稍后再选",(dialog,w)->{
     for(Event e:items)if(e.pendingDay>0){
      e.note=e.pendingDay+" 号  "+(e.all?"":e.start.toLocalTime()+"  ")+e.note;e.pendingDay=0;e.undated=true;
      e.start=LocalDate.now().atTime(e.start.toLocalTime());e.end=e.start.plusHours(1);
@@ -46,7 +47,7 @@ abstract class Review extends Editor {
    }).setPositiveButton("使用所选月份",null).show();
    d.getButton(-1).setOnClickListener(v->{
     year.clearFocus();month.clearFocus();
-    if(!AI.chooseMonth(items,YearMonth.of(year.getValue(),month.getValue()))){toast("选中的月份不包含这些日号，请重新选择");return;}
+    if(!AI.chooseMonth(items,YearMonth.of(year.getValue(),month.getValue()))){toast("有些日期在这个月不存在，请换一个月");return;}
     d.dismiss();update.run();
    });
  }
