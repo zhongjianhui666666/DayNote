@@ -1,6 +1,17 @@
-# 拾日 0.7
+# 拾日 0.8
 
-原生 Java，Android 8 起。版本号 7，targetSdk 35。日程、待办和图片只保存在本机。没有云同步或系统日历写入。更新时使用同签名 APK 覆盖安装，卸载会删除数据。
+原生 Java，Android 8 起。版本号 8，targetSdk 35。日程、待办和原图保存在本机。没有云同步或系统日历写入。更新时使用同签名 APK 覆盖安装，卸载会删除数据。
+
+## 第一次使用
+
+新安装时，首次打开会看到四步引导。右上角「跳过」只跳过当前步骤，点返回可以修改上一步。系统中途关闭应用时会记住进度，不保存未提交的密钥。完成引导或在第一步按返回后，不再自动弹出。已有密钥、日程或外观设置的用户可在「设置 → 新手引导」中查看。
+
+1. **填写自己的 API Key**。点「如何获取 API Key？」查看内置截图，点图可放大，橙色圈标出了操作位置。点「打开 DeepSeek 开放平台」进入[密钥管理页](https://platform.deepseek.com/api_keys)。登录后选择 API keys，点「创建 API key」，填写名称并选择所属项目。创建后立即复制完整密钥，返回拾日粘贴并保存。密钥仅在本机加密保存，此步骤不验证余额或发起 API 调用。没有密钥也能使用日历和手动录入。
+2. **截图记日程**。点「添加到控制中心」，按系统提示确认。使用时展开控制中心，点「截图记日程」并授权截屏。未配置密钥时，此入口会打开设置。
+3. **拍照记日程**。单独添加这个快捷按钮，即可从控制中心调起相机。若系统不支持直接添加，按页内说明从控制中心「编辑」中手动添加。引导里的动画仅作演示，不会自动拍照、截屏或上传。
+4. **确认配置**。各项可点回查看。磁贴状态依赖系统返回的添加结果，以手机控制中心为准。点「开始使用」进入首页。密钥和磁贴之后都可在设置中修改。
+
+教程内图片为电脑浏览器实际截取的 DeepSeek 开放平台局部界面，未包含账户列表、密钥或余额。鲸鱼图标来自 [DeepSeek 官方文档](https://api-docs.deepseek.com/zh-cn/img/favicon.svg)。品牌标识及第三方界面归各自权利人所有，仅供功能说明和识别。
 
 ## 0.7 新功能
 
@@ -42,6 +53,8 @@ app 为 Android Gradle Plugin 8.7.3 工程，可使用 JDK 17、Gradle 8.9、And
 交付的测试签名包使用 PowerShell 7、JDK 11、Android SDK platform 35 与 Build Tools 34.0.0 构建。配置 ANDROID_HOME，将 JDK 的 bin 加入 PATH，并准备标准 Android 调试密钥库后运行 .\build.ps1。输出为 build\DayNote.apk。源码不包含私钥或用户密钥。
 
 ## 验证
+
+- 在 device-test 目录执行 `./build-preview.ps1 -Welcome` 生成独立的引导测试包，启动入口为 cn.daynote.layoutcheck/.OnboardingProbe。测试在独立包内模拟密钥和系统磁贴回调，不访问真实服务。验证首次展示、跳过、保存、返回、拒绝添加、完成、重看和深色模式恢复。应用外部文件目录内的 tour-pass.txt 记录成功时间。测试入口附加布尔参数 demo 时，可录制一段独立测试窗口的静音演示。请勿把测试包作为正式版本分发。
 
 - tests/Checks.java 含 155 项断言。将 org.json:json:20240303、构建生成的 classes 目录和 android.jar 依次放到 classpath，编译测试类并用 java -ea 执行 cn.daynote.Checks。
 - device-test/build-preview.ps1 在独立文件夹生成 cn.daynote.layoutcheck 设备测试包。它不含联网权限，仅使用本地生成的示例数据，启动入口为 cn.daynote.layoutcheck/.Probe。请勿在生产包中加入 Probe。测试会重建测试包内的虚拟日程，约 20 秒后在其外部应用目录中生成界面预览和 verifiedCrop.txt。测试完可移除这个独立包。

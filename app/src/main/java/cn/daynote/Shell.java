@@ -130,8 +130,10 @@ abstract class Shell extends Activity {
  }
  LinearLayout page(){return page(false);}
  LinearLayout page(boolean home){
+  return page(home,home?Look.sky(this):paper);
+ }
+ LinearLayout page(boolean home,int topColor){
   stage=box(false);stage.setBackgroundColor(paper);
-  int topColor=home?Look.sky(this):paper;
   ColorDrawable status=new ColorDrawable(topColor);
   if(Build.VERSION.SDK_INT>=35)stage.setOnApplyWindowInsetsListener((v,i)->{
     android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());

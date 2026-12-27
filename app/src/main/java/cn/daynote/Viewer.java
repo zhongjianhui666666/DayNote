@@ -16,17 +16,21 @@ final class Viewer extends View {
  float zoom=1,x,y,prevX,prevY;
  static void open(Shell a,File f,String name){
   if(f==null||!f.isFile()){a.toast("原图已不可用");return;}
+  show(a,f,name+"原图",null);
+ }
+ static void show(Shell a,File f,String title,Bitmap preview){
   Dialog dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);
   LinearLayout root=a.box(false);root.setBackgroundColor(0xff0E191A);
   if(Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,i)->{
    Insets z=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
    v.setPadding(z.left,z.top,z.right,z.bottom);return i;});
   LinearLayout top=a.box(true);a.pad(top,16,10);root.addView(top);
-  a.flex(top,a.label(name+"原图",18,Color.WHITE));
+  a.flex(top,a.label(title,18,Color.WHITE));
   ImageView cross=a.tool(R.drawable.i_cross,"关闭",0x33FFFFFF,dialog::dismiss);cross.setColorFilter(Color.WHITE);top.addView(cross);
   Viewer v=new Viewer(a);root.addView(v,new LinearLayout.LayoutParams(-1,0,1));
   TextView hint=a.label("正在打开…",13,0xffCCE2DC);hint.setGravity(Gravity.CENTER);a.pad(hint,15,16);root.addView(hint);
   dialog.setContentView(root);dialog.show();a.appear(v,0,12);
+  if(preview!=null){v.bitmap=preview;hint.setText("双击或双指缩放");v.invalidate();return;}
   Photos.pool.execute(()->{
    try{
     Bitmap b=Photos.decode(f,4608);

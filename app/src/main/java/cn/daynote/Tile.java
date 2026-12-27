@@ -5,6 +5,9 @@ import android.os.Build;
 import android.service.quicksettings.TileService;
 
 public class Tile extends TileService {
+ public void onTileAdded(){super.onTileAdded();Welcome.tile(this,this instanceof PhotoTile,true);}
+ public void onTileRemoved(){super.onTileRemoved();Welcome.tile(this,this instanceof PhotoTile,false);}
+ public void onStartListening(){super.onStartListening();Welcome.tile(this,this instanceof PhotoTile,true);}
  public void onClick(){
    if(isLocked()) unlockAndRun(this::open); else open();
  }

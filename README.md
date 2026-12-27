@@ -1,6 +1,6 @@
 # 拾日 · DayNote
 
-**[下载 Android 安装包（APK · 0.7）](https://github.com/zhongjianhui666666/DayNote/releases/download/v0.7/DayNote-0.7.apk)**　·　[查看所有版本](https://github.com/zhongjianhui666666/DayNote/releases)
+**[下载 Android 安装包（APK · 0.8）](https://github.com/zhongjianhui666666/DayNote/releases/download/v0.8/DayNote-0.8.apk)**　·　[查看更新说明](https://github.com/zhongjianhui666666/DayNote/releases/tag/v0.8)　·　[查看所有版本](https://github.com/zhongjianhui666666/DayNote/releases)
 
 拾日是一款原生 Android 日程应用。看到群聊里的活动通知、课程表或海报时，截张图或拍张照，就可以把里面的安排整理成日程。保存前可以核对日期、修改时间、设置提醒，之后随时能点开原图。
 
@@ -12,6 +12,7 @@
 
 ## 主要功能
 
+- **新手引导**　通过内置图文教程配置 DeepSeek 密钥，跟着动画将截图和拍照按钮添加到控制中心。可跳过，也可从设置里重看。
 - **快捷记录**　从下拉菜单直接截图或拍照，也可以从相册导入，只选取需要识别的区域。
 - **日期推算**　遇到「下周二」「14 号下午」等说法，按手机日期推算，保留备选项供确认。
 - **日程管理**　支持月历、未来七天、待办、分类、重复日程和桌面小组件。提前完成可以取消本次提醒。

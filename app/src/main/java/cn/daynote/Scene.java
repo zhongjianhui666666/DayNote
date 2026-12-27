@@ -6,7 +6,7 @@ import android.graphics.*;
 import android.view.View;
 
 /** A layered illustration for the calendar masthead. Geometry uses a 400 x 200 artboard. */
-final class Scene extends View {
+class Scene extends View {
  final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
  final Path path=new Path();
  final boolean small;

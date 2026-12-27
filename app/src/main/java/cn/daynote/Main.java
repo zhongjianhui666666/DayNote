@@ -24,11 +24,18 @@ public class Main extends Base {
  LinearLayout agenda,calendar;
  TextView dateTitle;
  Scene sky;
+ Welcome welcome;
+ Dialog keyHelp;
  public void onCreate(Bundle b){
   super.onCreate(b);Archive.sweep(getCacheDir());WeekWidget.refresh(this);
   if(b!=null){
    day=LocalDate.ofEpochDay(b.getLong("day",day.toEpochDay()));month=b.getBoolean("month",true);
    restoreCamera(b);
+   if(b.containsKey("welcome")){
+    startWelcome(b.getBoolean("replay"),b.getInt("welcome"));
+    if(b.getBoolean("help"))showKeyHelp();return;
+   }
+   if(b.getBoolean("help")){settings();showKeyHelp();return;}
    if(b.getBoolean("appearance")){Look.open(this);return;}
    if(b.getBoolean("week")){filter=b.getInt("filter",-1);week();return;}
    home();return;
@@ -38,10 +45,21 @@ public class Main extends Base {
  protected void onSaveInstanceState(Bundle b){
   super.onSaveInstanceState(b);b.putLong("day",day.toEpochDay());b.putBoolean("month",month);
   b.putBoolean("appearance",mode.equals("appearance"));b.putBoolean("week",mode.equals("week"));b.putInt("filter",filter);
+  if(welcome!=null){
+   b.putInt("welcome",welcome.step);b.putBoolean("replay",welcome.replay);
+  }
+  b.putBoolean("help",keyHelp!=null&&keyHelp.isShowing());
 
  }
  protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);route(i);}
  void route(Intent i){
+  boolean shortcut=i.getBooleanExtra("week",false)||i.getBooleanExtra("new",false)||i.hasExtra("date")||i.getBooleanExtra("setup",false);
+  if(!shortcut){
+   if(welcome!=null)return;
+   if(Welcome.first(this)){startWelcome(false,Welcome.prefs(this).getInt("step",0));return;}
+  }
+  if(keyHelp!=null)keyHelp.dismiss();
+  welcome=null;
   if(mode.equals("preview"))discard();
   if(i.getBooleanExtra("week",false)){filter=-1;week();return;}
   if(i.getBooleanExtra("new",false)){day=LocalDate.now();home();create();return;}
@@ -57,7 +75,12 @@ public class Main extends Base {
   if(refreshed&&mode.equals("week"))week();
   refreshed=true;
  }
- public void onBackPressed(){if(mode.equals("home"))super.onBackPressed();else if(mode.equals("appearance"))settings();else closePreview();}
+ void startWelcome(boolean replay,int step){
+  welcome=new Welcome(this,replay);welcome.show(step);
+ }
+ void showKeyHelp(){if(keyHelp==null||!keyHelp.isShowing())keyHelp=KeyHelp.open(this);}
+ public void onBackPressed(){if(welcome!=null)welcome.back();else if(mode.equals("home"))super.onBackPressed();else if(mode.equals("appearance"))settings();else closePreview();}
+ protected void onDestroy(){if(keyHelp!=null)keyHelp.dismiss();super.onDestroy();}
  void closePreview(){discard();home();}
  void done(LocalDate d){
   discard();
@@ -294,14 +317,21 @@ public class Main extends Base {
   });q.setText("");
  }
  void requestTile(boolean photo){
-  if(Build.VERSION.SDK_INT<33){toast("请在控制中心的编辑菜单中添加");return;}
+  requestTile(photo,added->toast(added?(photo?"拍照记日程":"截图记日程")+"已添加":"请在控制中心手动添加"));
+ }
+ void requestTile(boolean photo,java.util.function.Consumer<Boolean> result){
+  if(Build.VERSION.SDK_INT<33){result.accept(false);return;}
   try{
    String name=photo?"拍照记日程":"截图记日程";
    ComponentName tile=new ComponentName(this,photo?PhotoTile.class:Tile.class);
    Icon icon=Icon.createWithResource(this,photo?R.drawable.camera_tile:R.drawable.scan);
    getSystemService(StatusBarManager.class).requestAddTileService(tile,name,icon,getMainExecutor(),
-    result->toast(result==2||result==1?name+"已添加":"请在控制中心手动添加"));
-  }catch(Exception ex){toast("请在控制中心手动添加");}
+    code->{
+     boolean ok=code==StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED||code==StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED;
+     if(ok)Welcome.tile(this,photo,true);
+     if(!isDestroyed()&&!isFinishing())result.accept(ok);
+    });
+  }catch(Exception ex){result.accept(false);}
  }
  void settings(){
   mode="settings";LinearLayout l=page();header(l,"设置",this::home);
@@ -311,12 +341,14 @@ public class Main extends Base {
   style.addView(icon(R.drawable.i_right,muted,18,null));touch(style,14,()->Look.open(this));rule(general);
   LinearLayout widget=setting(general,R.drawable.i_cal,"桌面小组件");
   widget.addView(label("未来七天",13,muted));gap(widget,6);widget.addView(icon(R.drawable.i_plus,green,18,null));
-  touch(widget,14,()->{if(!WeekWidget.offer(this))toast("请长按桌面，在小组件中选择「拾日 · 未来七天」");});gap(l,16);
+  touch(widget,14,()->{if(!WeekWidget.offer(this))toast("请长按桌面，在小组件中选择「拾日 · 未来七天」");});rule(general);
+  LinearLayout tour=setting(general,R.drawable.i_magic,"新手引导");
+  tour.addView(label("重新查看",13,muted));gap(tour,6);tour.addView(icon(R.drawable.i_right,muted,18,null));touch(tour,14,()->startWelcome(true,0));gap(l,16);
   LinearLayout api=card(l,17,17);LinearLayout name=box(true);api.addView(name);
   flex(name,label("DeepSeek",20,ink));name.addView(tag(Vault.ready(this)?"已保存":"未配置",green,mint));
   gap(api,10);api.addView(label("密钥加密保存在本机。识别会发送整图或所选区域及本地时间，费用由你的 API 账户承担。",13,muted));
   gap(api,12);EditText key=field(api,Vault.ready(this)?"输入新密钥可替换":"粘贴 API Key","");
-  key.setInputType(129);key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);gap(api,10);
+  Welcome.protect(key);gap(api,10);
   LinearLayout a=box(true);api.addView(a);
   if(Vault.ready(this)){a.addView(button("移除",tint,()->new AlertDialog.Builder(this).setMessage("移除本机密钥并关闭自动发送？").setNegativeButton("取消",null).setPositiveButton("移除",(d,w)->{Vault.prefs(this).edit().clear().apply();settings();}).show()));gap(a,10);}
   flex(a,button("保存密钥",green,()->{
@@ -324,6 +356,7 @@ public class Main extends Base {
    if(!k.matches("[!-~]{10,}")){key.setError("请检查密钥");return;}
    try{Vault.set(this,k);toast("密钥已保存在本机");settings();}catch(Exception ex){toast("无法使用系统密钥库");}
   }));
+  gap(api,4);api.addView(Welcome.helpLink(this));
   gap(l,16);LinearLayout tile=card(l,17,17);tile.addView(label("下拉快捷按钮",19,ink));gap(tile,10);
   tile.addView(label("也可以在控制中心的「编辑与排序」中添加。",13,muted));
   for(boolean photo:new boolean[]{true,false}){
@@ -353,6 +386,6 @@ public class Main extends Base {
    }));
   }
   gap(local,10);local.addView(button("发送测试通知",mint,()->withNotifications(true,()->Reminder.diagnostic(this))));
-  gap(l,20);TextView version=label("拾日    0.7",12,muted);version.setGravity(Gravity.CENTER);l.addView(version);
+  gap(l,20);TextView version=label("拾日    0.8",12,muted);version.setGravity(Gravity.CENTER);l.addView(version);
  }
 }

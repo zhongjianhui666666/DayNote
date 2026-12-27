@@ -10,6 +10,7 @@ local.properties
 .externalNativeBuild/
 .cxx/
 device-test/LayoutCheck/
+device-test/WelcomeCheck/
 *.jks
 *.keystore
 *.pem
