@@ -1,6 +1,6 @@
 # 拾日 · DayNote
 
-**[下载 Android 安装包（APK · 0.9）](https://github.com/zhongjianhui666666/DayNote/releases/download/v0.9/DayNote-0.9.apk)**　·　[查看更新说明](https://github.com/zhongjianhui666666/DayNote/releases/tag/v0.9)　·　[查看所有版本](https://github.com/zhongjianhui666666/DayNote/releases)
+**[下载 Android 安装包（APK · 1.0）](https://github.com/zhongjianhui666666/DayNote/releases/download/v1.0/DayNote-1.0.apk)**　·　[查看更新说明](https://github.com/zhongjianhui666666/DayNote/releases/tag/v1.0)　·　[查看所有版本](https://github.com/zhongjianhui666666/DayNote/releases)
 
 拾日是一款原生 Android 日程应用。看到群聊里的活动通知、课程表或海报时，截张图或拍张照，就可以把里面的安排整理成日程。保存前可以核对日期、修改时间、设置提醒，之后随时能点开原图。
 
@@ -10,9 +10,16 @@
   <img src="docs/images/night.png" width="31%" alt="深色模式下的海岸灯塔">
 </p>
 
+## 1.0 新增多服务商识图
+
+在「设置 → 图片识别 → 切换服务」中选择预设或自定义接口。已有的 DeepSeek 配置可以继续使用。换服务、地址或模型后，截屏自动发送会关闭。
+
+首次使用新模型时，建议先点「测试识图」。拾日会发送一张本机生成的虚构日程图和本地时间，检查识别出的日期和时间是否准确。测试可能消耗少量 API 额度，不读取相册，也不会添加日程。各平台的模型权限和可用地区不同，尚未逐家验证付费识别。
+
 ## 主要功能
 
-- **新手引导**　通过内置图文教程配置 DeepSeek 密钥，跟着动画将截图和拍照按钮添加到控制中心。可跳过，也可从设置里重看。
+- **新手引导**　可按内置图文教程配置 DeepSeek，或选择其他识别服务，跟着动画将截图和拍照按钮添加到控制中心。可跳过，也可从设置里重看。
+- **多种识别服务**　支持配置通义千问、豆包、智谱、Kimi、OpenAI、Gemini、Claude 等服务，也可以[自定义 HTTPS 接口](docs/guide.md)。支持获取模型列表、测试识图和切换已保存的配置。
 - **快捷记录**　从下拉菜单直接截图或拍照，也可以从相册导入，只选取需要识别的区域。
 - **黑屏检测**　截图持续黑屏时，拾日会停止上传并显示对应品牌的排查建议。也可在设置中查看「截图黑屏或模糊？」。
 - **日期推算**　遇到「下周二」「14 号下午」等说法，按手机日期推算，保留备选项供确认。
@@ -23,7 +30,7 @@
 
 支持 Android 8.0 及以上。用 Android Studio 打开项目，使用 JDK 17、Gradle 8.9 和 Android SDK 35 构建。详见[使用、构建与测试指南](docs/guide.md)。
 
-手动记录和一句话解析可以离线使用。图片识别需要在设置中填写自己的 DeepSeek API Key，费用由个人 API 账户承担。识别时会将整图或选区及本地时间发送至 DeepSeek。开启截屏自动发送后会直接发送整张截屏。日程和原图保存在本机，卸载前请注意保存数据。
+手动记录和一句话解析可以离线使用。图片识别需自行配置支持图片输入的模型，使用费用由个人账户承担。识别时会将整图或选区及本地时间发送至所选服务。开启截屏自动发送后会直接发送整张截屏。日程和原图保存在本机，卸载前请注意保存数据。
 
 ## 开源许可
 

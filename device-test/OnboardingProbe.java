@@ -15,6 +15,47 @@ public class OnboardingProbe extends Main {
  int clock=0;
  boolean grant;
  // Optional silent demo. PixelCopy only targets the preview app's own windows.
+ void providers(){
+  check(welcome!=null,"first launch");
+  after(950,()->{dump("welcome");welcome.finish();settings();});
+  Services config=new Services(this,Provider.find("qwen"),this::settings);
+  after(900,()->{
+   try{
+    Vault.set(this,"legacy-placeholder");
+    Vault.prefs(this).edit().remove("root").remove("model").remove("provider").putBoolean("auto",true).commit();
+    check(Vault.get(this).equals("legacy-placeholder")&&Vault.active(this)==Provider.DEEP,"legacy");
+    config.edit();
+   }catch(Exception e){throw new AssertionError(e);}
+  });
+  after(980,()->{dump(config.dialog.getWindow(),"config");});
+  after(350,()->{config.key.setText("qwen-placeholder");config.save.performClick();});
+  after(950,()->{
+   try{
+    check(Vault.active(this)==config.p&&Vault.get(this).equals("qwen-placeholder"),"switch");
+    check(!Vault.prefs(this).getBoolean("auto",false),"auto");
+    check(Vault.get(this,Provider.DEEP,Provider.DEEP.base).equals("legacy-placeholder"),"preserve");
+    dump("settings");
+   }catch(Exception e){throw new AssertionError(e);}
+  });
+  final Dialog[] chooser=new Dialog[1];
+  after(450,()->chooser[0]=Services.choose(this,this::settings));
+  after(900,()->dump(chooser[0].getWindow(),"providers"));
+  after(450,()->{
+   chooser[0].dismiss();
+   try{
+    Provider custom=Provider.find("custom_CHAT");
+    Vault.save(this,custom,"https://example.org/v1","abc","fake-key-test");
+    check(Vault.get(this).equals("fake-key-test"),"custom");
+    try{Vault.get(this,custom,"https://other.example/v1");throw new AssertionError("wrong host");}
+    catch(IllegalArgumentException expected){}
+    Vault.remove(this,custom);
+    check(!Vault.saved(this,custom)&&Vault.get(this).equals("legacy-placeholder"),"remove");
+    check(captured==4,"screens");
+    try(FileWriter out=new FileWriter(new File(getExternalFilesDir(null),"providers.txt"))){out.write("PASS");}
+    finishAndRemoveTask();
+   }catch(Exception e){throw new AssertionError(e);}
+  });
+ }
  void demo(){
   grant=true;
   File folder=new File(getExternalFilesDir(null),"preview");folder.mkdirs();
@@ -81,6 +122,7 @@ public class OnboardingProbe extends Main {
   }
   super.onCreate(state);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+  if(getIntent().getBooleanExtra("providers",false)){providers();return;}
   if(getIntent().getBooleanExtra("demo",false)){demo();return;}
   if(state!=null){
    check(dark&&welcome!=null&&welcome.step==0&&welcome.replay,"restore");

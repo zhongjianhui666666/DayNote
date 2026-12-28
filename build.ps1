@@ -9,7 +9,7 @@ function Invoke-BuildStep($program) { & $program @args; if($LASTEXITCODE -ne 0){
 $xml=(Get-Content "$src\AndroidManifest.xml" -Raw -Encoding UTF8).Replace('<manifest ','<manifest package="cn.daynote" ')
 [IO.File]::WriteAllText("$PSScriptRoot\$out\AndroidManifest.xml",$xml)
 Invoke-BuildStep "$bt\aapt2.exe" compile --dir "$src\res" -o "$out\res.zip"
-Invoke-BuildStep "$bt\aapt2.exe" link -I $jar --min-sdk-version 26 --target-sdk-version 35 --version-code 9 --version-name 0.9 --manifest "$out\AndroidManifest.xml" --java $out -o "$out\base.apk" "$out\res.zip"
+Invoke-BuildStep "$bt\aapt2.exe" link -I $jar --min-sdk-version 26 --target-sdk-version 35 --version-code 11 --version-name 1.0 --manifest "$out\AndroidManifest.xml" --java $out -o "$out\base.apk" "$out\res.zip"
 $files=(Get-ChildItem "$src\java" -Recurse -Filter *.java).FullName
 Invoke-BuildStep javac -encoding UTF-8 -source 8 -target 8 -classpath $jar -d "$out\classes" "$out\cn\daynote\R.java" @files
 Invoke-BuildStep jar cf "$out\code.jar" -C "$out\classes" .

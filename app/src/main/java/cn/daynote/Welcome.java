@@ -117,20 +117,23 @@ final class Welcome implements SharedPreferences.OnSharedPreferenceChangeListene
  }
  void connect(LinearLayout body){
   boolean saved=Vault.ready(a);
-  line(body,"用 DeepSeek 提取图片中的时间和地点，\n核对后，保存到拾日。");
+  String service=Vault.name(a);
+  line(body,"用 "+service+" 提取图片中的时间和地点，\n核对后，保存到拾日。");
   a.gap(body,19);
   LinearLayout card=a.box(false);body.addView(card,MATCH,WRAP);
   a.raised(card,19,1);a.p(card,15,13,15,4);
   LinearLayout row=a.box(true);card.addView(row);
-  TextView label=a.strong("DeepSeek API Key",15,a.ink);a.iconText(label,R.drawable.i_lock,a.green,17);a.flex(row,label);
+  TextView label=a.strong(service+" API Key",15,a.ink);a.iconText(label,R.drawable.i_lock,a.green,17);a.flex(row,label);
   if(saved)row.addView(a.tag("已保存",a.green,a.mint));
   EditText field=null;
   if(!saved){
    a.gap(card,10);field=a.field(card,"在这里粘贴你的密钥","");protect(field);
   }
-  card.addView(helpLink(a));
+  if(Vault.active(a)==Provider.DEEP)card.addView(helpLink(a));
+  card.addView(a.button("选择其他识别服务",a.mint,()->Services.choose(a,()->show(0))));
+  a.gap(card,9);
   a.gap(body,12);
-  TextView hint=line(body,"密钥加密保存在本机。识别会将图片或选区发给 DeepSeek，按你的账户计费。");hint.setTextSize(12);
+  TextView hint=line(body,"密钥加密保存在本机。识别会将图片或选区发给 "+service+"，按你的账户计费。");hint.setTextSize(12);
   if(saved){primary("继续",()->show(1));return;}
   EditText input=field;
   primary("保存并继续",()->{
@@ -194,7 +197,7 @@ final class Welcome implements SharedPreferences.OnSharedPreferenceChangeListene
   line(body,has?"拍张照，或留下一张截图。\n下一件值得记住的事，就从这里开始。":"先从一条日程开始吧。\n随时可以在设置里开启图片识别。");
   a.gap(body,22);
   LinearLayout recap=a.box(false);a.raised(recap,21,1);a.pad(recap,16,4);body.addView(recap,MATCH,WRAP);
-  String[] names={"DeepSeek 密钥","截图记日程","拍照记日程"};
+  String[] names={Vault.name(a),"截图记日程","拍照记日程"};
   int[] icons={R.drawable.i_lock,R.drawable.scan,R.drawable.camera_tile};
   for(int i=0;i<3;i++){
    if(i!=0)a.rule(recap);

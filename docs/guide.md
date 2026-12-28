@@ -1,6 +1,29 @@
-# 拾日 0.9
+# 拾日 1.0
 
-原生 Java，Android 8 起。版本号 9，targetSdk 35。日程、待办和原图保存在本机。没有云同步或系统日历写入。更新时使用同签名 APK 覆盖安装，卸载会删除数据。
+原生 Java，Android 8 起。版本号 11，targetSdk 35。日程、待办和原图保存在本机。没有云同步或系统日历写入。更新时使用同签名 APK 覆盖安装，卸载会删除数据。
+
+## 选择识别服务
+
+在「设置 → 图片识别」点「切换服务」，也可以在首次引导中点「选择其他识别服务」。原有 DeepSeek 密钥可继续使用。首次配置其他服务时需单独填入对应密钥。
+
+1. 选择服务商，填写 API Key。可在「获取列表」中选择模型，或直接输入支持图片的模型 ID。豆包也可填已开通的接入点 ID。列表可能包含纯文本模型，服务商也可能不提供列表。
+2. 可选「测试识图」。拾日发送本机生成的虚构读书会图片、本地时间和正常识别提示，不读取日程、相册或剪贴板。测试会使用账户额度，不写入日程。只有返回的日程与随机生成的日期和时间一致才会显示通过。复杂截图仍需人工核对。
+3. 点「保存并使用」。切换服务、地址或模型会关闭截屏自动发送。识别前留意预览中的接收方。移除当前配置会停用自动发送，并回到默认的 DeepSeek。删除本机配置不会注销平台上的密钥。
+
+每个预设或自定义接口类型各保存一套配置。已保存的配置置顶，密钥不回显。地址和模型名保存在本机，勿在地址中写密钥。只使用自己信任的 HTTPS 服务，修改地址后不会沿用原来的密钥。应用不跟随接口重定向。不支持需要浏览器登录、签名鉴权、明文 HTTP 或额外文件上传步骤的服务。
+
+| 接口 | 示例与填写说明 |
+| --- | --- |
+| [Chat Completions](https://developers.openai.com/api/docs/guides/images-vision) | 多数兼容服务填到 /v1，保留平台指定的版本路径。例如[火山方舟](https://docs.volcengine.com/docs/ark/image-understanding?lang=zh)使用 /api/v3。自托管且无需认证的服务可留空密钥。 |
+| [OpenAI Responses](https://developers.openai.com/api/docs/guides/images-vision?api-mode=responses) | 使用 /v1，提交 input_image，关闭 store。 |
+| [Anthropic Messages](https://platform.claude.com/docs/en/build-with-claude/vision) | 填到 /v1，使用 x-api-key。 |
+| [Gemini](https://ai.google.dev/gemini-api/docs/image-understanding) | 填到 /v1beta，模型名独立填写，使用 x-goog-api-key。 |
+| [Azure OpenAI](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/gpt-with-vision) | 填到 /openai/v1，填写部署名称，使用 api-key。 |
+| [DashScope](https://help.aliyun.com/zh/model-studio/qwen-vl-compatible-with-openai) | 百炼原生服务填到 /api/v1。使用百炼兼容模式的工作空间地址时，请改选 Chat Completions 并填到 /compatible-mode/v1。 |
+| [Ollama](https://docs.ollama.com/capabilities/vision) | 使用 /api，支持 Ollama Cloud 或带可信 HTTPS 的自建服务。自定义配置可不填密钥。 |
+| [Cohere](https://docs.cohere.com/v2/docs/image-inputs) | 填到 /v2，使用 Chat 接口。 |
+
+预设中的模型名可以编辑，不保证所有地区、账号或版本均可用。若提示模型不存在，核对模型 ID、服务区域和访问权限。请勿把某个服务商的密钥交给不明中转平台。
 
 ## 截图黑屏或模糊
 
@@ -41,7 +64,7 @@
 
 - 首页面板支持点击日期、左右轻扫或使用箭头换月。点击月份跳转日期，点击「收起月历」切换周视图。点日程编辑，直接点右侧缩略图看原图。
 - 点底部「拍照」调起系统相机，确认拍摄结果后点「识别日程」。也可从相册选图。未配置密钥或识别失败时可以手动填写并保留图片。
-- 在右上角设置中填入个人 DeepSeek API Key。下拉控制中心，进入「编辑与排序」添加「拍照记日程」和「截图记日程」两个独立磁贴。拍照磁贴直接打开系统相机。Android 13 起还可从设置页请求添加。每次确认系统授权后截一帧。安全窗口可能是黑屏。截屏自动发送是独立选项，拍照和相册需要确认发送。
+- 在右上角设置中配置自己的识别服务。下拉控制中心，进入「编辑与排序」添加「拍照记日程」和「截图记日程」两个独立磁贴。拍照磁贴直接打开系统相机。Android 13 起还可从设置页请求添加。每次确认系统授权后截一帧。安全窗口可能是黑屏。截屏自动发送是独立选项，拍照和相册需要确认发送。
 - 识别结果优先展示标题、日期和时间。「查看依据」展开原文等信息。日期卡显示年月日、星期和距今天数，点日期可直接更正。原图收在下方缩略行，点击可放大。备选和无日期待办默认未选中，点右侧圆圈切换。勾选并点底部按钮才写入日程。重复日程修改或删除影响整个系列。
 - 没有日期的事项可放在待办，不触发提醒。只知道日期时显示「时间待定」，保留全天占位。编辑时关闭「暂不设具体时间」可指定时刻。提醒按本地时区安排，系统省电可能导致延迟。
 - 如果只写了几号，拾日会从今天起查找最近一个符合条件的日期，支持统一调整月份。单条手动修改日期后不随批量调整。常见相对日期如「下周二」可从识别原文补算。以周一为一周起点。请确认推算日期，尤其是历史截图和转发记录。
@@ -57,7 +80,7 @@
 
 ## 隐私与存储
 
-- 密钥经 Android Keystore 的 AES-GCM 加密保存在本机。识别时通过 HTTPS 将整张图片或所选区域的 JPEG 副本和本地时间直接发送到 api.deepseek.com，模型为 deepseek-flash，可能消耗 API 额度。请在发送前检查图片内容。退出不能撤回已发出的请求。
+- 密钥经 Android Keystore 的 AES-GCM 加密保存在本机。识别时通过 HTTPS 将整张图片或所选区域的 JPEG 副本和本地时间直接发送到已选服务（默认使用 DeepSeek），可能消耗 API 额度。请在发送前检查图片内容。退出不能撤回已发出的请求。
 - 系统相机通过临时授权写入单次专用文件。相机和相册原件按返回字节保存，可能含拍摄位置等 EXIF 信息。截屏无损写为 PNG。原图保存在应用内部 files/originals 中，不写入公共相册。已有相册文件不受影响。预览按屏幕尺寸采样并按 EXIF 校正方向，双击或双指缩放，原件不改写。单张导入限制为 128 MB。
 - 同次识别的多个安排引用同一原件。删除最后一条关联安排时清理原件。取消导入会清理临时图片。进程异常退出留下的临时文件会在超过一天后的下次启动时清理。0.4 及更早版本没有留存原图，无法自动回填。
 
@@ -71,6 +94,7 @@ app 为 Android Gradle Plugin 8.7.3 工程，可使用 JDK 17、Gradle 8.9、And
 
 - 在 device-test 目录执行 `./build-preview.ps1 -Welcome` 生成独立的引导测试包，启动入口为 cn.daynote.layoutcheck/.OnboardingProbe。测试在独立包内模拟密钥和系统磁贴回调，不访问真实服务。验证首次展示、跳过、保存、返回、拒绝添加、完成、重看和深色模式恢复。应用外部文件目录内的 tour-pass.txt 记录成功时间。测试入口附加布尔参数 demo 时，可录制一段独立测试窗口的静音演示。请勿把测试包作为正式版本分发。
 
+- tests/VisionChecks.java 在独立 JVM 中拦截 HTTPS，模拟各服务响应。以与 Checks 相同的类路径运行 java -ea cn.daynote.VisionChecks。引导测试包也可用 --ez providers true 运行离线配置测试，成功时写入 providers.txt。
 - tests/Checks.java 含 155 项断言。将 org.json:json:20240303、构建生成的 classes 目录和 android.jar 依次放到 classpath，编译测试类并用 java -ea 执行 cn.daynote.Checks。
 - 同样编译 tests/CaptureChecks.java 并用 java -ea 执行 cn.daynote.CaptureChecks。默认使用合成样本验证边缘干扰、深色内容、重试超时和品牌分流。
 - device-test/build-preview.ps1 在独立文件夹生成 cn.daynote.layoutcheck 设备测试包。它不含联网权限，仅使用本地生成的示例数据，启动入口为 cn.daynote.layoutcheck/.Probe。请勿在生产包中加入 Probe。测试会重建测试包内的虚拟日程，约 20 秒后在其外部应用目录中生成界面预览和 verifiedCrop.txt。测试完可移除这个独立包。

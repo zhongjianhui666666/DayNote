@@ -220,7 +220,7 @@ public class Main extends Base {
   hits.sort(Comparator.comparing(e->e.on(day)));
   if(hits.isEmpty())empty(agenda,"这一天还没有安排");
   for(Event e:hits)entry(agenda,e,false);
-  if(!Vault.ready(this)){gap(agenda,14);agenda.addView(button("设置 DeepSeek 与快捷按钮",mint,this::settings));}
+  if(!Vault.ready(this)){gap(agenda,14);agenda.addView(button("设置识别服务与快捷按钮",mint,this::settings));}
   appear(agenda,0,7);
  }
  void empty(LinearLayout parent,String title){
@@ -344,19 +344,7 @@ public class Main extends Base {
   touch(widget,14,()->{if(!WeekWidget.offer(this))toast("请长按桌面，在小组件中选择「拾日 · 未来七天」");});rule(general);
   LinearLayout tour=setting(general,R.drawable.i_magic,"新手引导");
   tour.addView(label("重新查看",13,muted));gap(tour,6);tour.addView(icon(R.drawable.i_right,muted,18,null));touch(tour,14,()->startWelcome(true,0));gap(l,16);
-  LinearLayout api=card(l,17,17);LinearLayout name=box(true);api.addView(name);
-  flex(name,label("DeepSeek",20,ink));name.addView(tag(Vault.ready(this)?"已保存":"未配置",green,mint));
-  gap(api,10);api.addView(label("密钥加密保存在本机。识别会发送整图或所选区域及本地时间，费用由你的 API 账户承担。",13,muted));
-  gap(api,12);EditText key=field(api,Vault.ready(this)?"输入新密钥可替换":"粘贴 API Key","");
-  Welcome.protect(key);gap(api,10);
-  LinearLayout a=box(true);api.addView(a);
-  if(Vault.ready(this)){a.addView(button("移除",tint,()->new AlertDialog.Builder(this).setMessage("移除本机密钥并关闭自动发送？").setNegativeButton("取消",null).setPositiveButton("移除",(d,w)->{Vault.prefs(this).edit().clear().apply();settings();}).show()));gap(a,10);}
-  flex(a,button("保存密钥",green,()->{
-   String k=key.getText().toString().trim();
-   if(!k.matches("[!-~]{10,}")){key.setError("请检查密钥");return;}
-   try{Vault.set(this,k);toast("密钥已保存在本机");settings();}catch(Exception ex){toast("无法使用系统密钥库");}
-  }));
-  gap(api,4);api.addView(Welcome.helpLink(this));
+  Services.card(this,l);
   gap(l,16);LinearLayout tile=card(l,17,17);tile.addView(label("下拉快捷按钮",19,ink));gap(tile,10);
   tile.addView(label("也可以在控制中心的「编辑与排序」中添加。",13,muted));
   for(boolean photo:new boolean[]{true,false}){
@@ -372,7 +360,7 @@ public class Main extends Base {
     if(!auto.isChecked()){Vault.prefs(this).edit().putBoolean("auto",false).apply();return;}
     auto.setChecked(false);
     new AlertDialog.Builder(this).setTitle("跳过发送前的确认？")
-     .setMessage("使用截图磁贴并授权后，整张截屏会立即发给 DeepSeek，可能包含隐私信息，并消耗 API 额度。拍照始终由你确认发送。")
+     .setMessage("使用截图磁贴并授权后，整张截屏会立即发给 "+Vault.name(this)+"，可能包含隐私信息，并消耗 API 额度。拍照始终由你确认发送。")
      .setNegativeButton("取消",null).setPositiveButton("开启",(d,w)->{auto.setChecked(true);Vault.prefs(this).edit().putBoolean("auto",true).apply();}).show();
    });
   }
@@ -393,6 +381,6 @@ public class Main extends Base {
    }));
   }
   gap(local,10);local.addView(button("发送测试通知",mint,()->withNotifications(true,()->Reminder.diagnostic(this))));
-  gap(l,20);TextView version=label("拾日    0.9",12,muted);version.setGravity(Gravity.CENTER);l.addView(version);
+  gap(l,20);TextView version=label("拾日    1.0",12,muted);version.setGravity(Gravity.CENTER);l.addView(version);
  }
 }

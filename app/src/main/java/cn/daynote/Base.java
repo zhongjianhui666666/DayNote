@@ -98,10 +98,13 @@ public class Base extends Review {
  Dialog cropDialog(Bitmap image,Rect region,java.util.function.Consumer<Rect> select){
   return Crop.open(this,image,region,select);
  }
+ long previewRevision;
  List<Event> recognize(Bitmap image,boolean retry)throws Exception{
-  return AI.run(image,Vault.get(this),retry);
+  return AI.run(image,Vault.client(this,previewRevision),retry);
  }
  void displayPreview(Bitmap shot){
+  previewRevision=Vault.revision(this);
+  String recipient=Vault.name(this);
   boolean recovered=this instanceof Snap&&((Snap)this).confirmCapture;
   boolean auto=this instanceof Snap&&!recovered&&Vault.prefs(this).getBoolean("auto",false);
   int ticket=generation;
@@ -120,8 +123,8 @@ public class Base extends Review {
   TextView crop=button("选取区域",mint,()->{}),reset=button("恢复整图",white,()->{});
   if(!auto&&Vault.ready(this)){l.addView(cropBar);flex(cropBar,crop);cropBar.addView(reset);reset.setVisibility(8);gap(l,10);}
   LinearLayout info=box(true);l.addView(info);info.addView(icon(R.drawable.i_lock,green,17,null));gap(info,8);
-  TextView privacy=label(!Vault.ready(this)?"未设置 API Key，可直接手动填写。":auto?"已自动发送至 DeepSeek，退出无法撤回。":"识别时会发送整张图片到 DeepSeek，使用你的 API 额度。",13,muted);
-  if(recovered&&Vault.ready(this))privacy.setText("首次截屏是黑屏，已重新取图。请确认内容后再发送给 DeepSeek。");
+  TextView privacy=label(!Vault.ready(this)?"未设置 API Key，可直接手动填写。":auto?"已自动发送至 "+recipient+"，退出无法撤回。":"识别时会发送整张图片到 "+recipient+"，使用你的 API 额度。",13,muted);
+  if(recovered&&Vault.ready(this))privacy.setText("首次截屏是黑屏，已重新取图。请确认内容后再发送给 "+recipient+"。");
   flex(info,privacy);
   java.util.function.Consumer<Rect> select=r->{
    boolean full=r==null||r.equals(new Rect(0,0,shot.getWidth(),shot.getHeight()));
@@ -129,7 +132,7 @@ public class Base extends Review {
     Bitmap preview=full?shot:Bitmap.createBitmap(shot,r.left,r.top,r.width(),r.height());
     region[0]=full?null:r;upload[0]=preview;img.setImageBitmap(preview);appear(img,0,5);
     crop.setText(full?"选取区域":"调整选区");reset.setVisibility(full?8:0);
-    privacy.setText(full?"识别时会发送整张图片到 DeepSeek，使用你的 API 额度。":"仅发送选区到 DeepSeek。完整原图随日程保存在本机。");
+    privacy.setText(full?"识别时会发送整张图片到 "+recipient+"，使用你的 API 额度。":"仅发送选区到 "+recipient+"。完整原图随日程保存在本机。");
    }catch(IllegalArgumentException|OutOfMemoryError ex){toast("选区处理失败，请重新调整");}
   };
   crop.setOnClickListener(v->cropDialog(shot,region[0],select));reset.setOnClickListener(v->select.accept(null));

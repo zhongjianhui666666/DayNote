@@ -27,9 +27,9 @@ final class WelcomeArt extends Scene {
   super(a,false,0);page=step;
   if(ValueAnimator.areAnimatorsEnabled()){t=0;entered=0;}
   day=page==0?badge(a,R.drawable.logo,320,320):null;
-  whale=page==0?badge(a,R.drawable.deepseek_mark,272,200):null;
+  whale=page==0?badge(a,Vault.active(a)==Provider.DEEP?R.drawable.deepseek_mark:R.drawable.i_magic,272,200):null;
   button=a.getDrawable(step==1?R.drawable.scan:R.drawable.camera_tile);
-  setContentDescription(new String[]{"拾日连接 DeepSeek","动画演示下拉控制中心，点击截图记日程","动画演示下拉控制中心，点击拍照记日程","日出湖面，帆船启航"}[page]);
+  setContentDescription(new String[]{"拾日连接 "+Vault.name(a),"动画演示下拉控制中心，点击截图记日程","动画演示下拉控制中心，点击拍照记日程","日出湖面，帆船启航"}[page]);
   setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
  }
  // Preserve fine edges when Android's vector rasterizer encounters a rotating matrix.
